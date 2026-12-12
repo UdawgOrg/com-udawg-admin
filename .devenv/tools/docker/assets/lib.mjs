@@ -22,14 +22,22 @@
 
 import { readPackageIdentity } from "../../../lib/tool-lib.mjs";
 
-/** Paths under /out that every static export must hold. */
-export const REQUIRED_OUT_PATHS = ["index.html", "404.html", "_next", "analytics/index.html"];
+/** Paths under /out that the admin static export must hold. */
+export const REQUIRED_OUT_PATHS = [
+  "index.html",
+  "404.html",
+  "_next",
+  "analytics/index.html",
+  "users/index.html",
+  "ledger/index.html",
+  "energy/index.html",
+];
 
 /**
  * Resolves the image tag from `--tag <name>` or the package name.
  *
  * @param {string[]} args - Forwarded CLI arguments.
- * @returns {string} Image reference, e.g. `com-udawg-tpl-nextjs:local`.
+ * @returns {string} Image reference, e.g. `com-udawg-admin:local`.
  */
 export function resolveImageTag(args) {
   const at = args.indexOf("--tag");

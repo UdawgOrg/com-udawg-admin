@@ -42,5 +42,14 @@ export default function AnalyticsPage() {
     };
   }, []);
 
-  return <div ref={host} />;
+  return (
+    <main className="page">
+      <h1>Analytics</h1>
+      <p className="note">
+        The live globe connects to wss://admin.udawg.com/analytics/ws once com-udawg-analytics ships
+        (ADMIN-01).
+      </p>
+      <div ref={host} />
+    </main>
+  );
 }
