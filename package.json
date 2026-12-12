@@ -1,7 +1,7 @@
 {
-  "name": "com-udawg-tpl-nextjs",
-  "description": "UpDawg Next.js static-export template (output: export) that com-udawg-www, com-udawg-admin, and com-udawg-dapp are created from",
-  "version": "0.3.1",
+  "name": "com-udawg-admin",
+  "description": "admin.udawg.com: the UpDawg operations console behind Cloudflare Zero Trust, a static Next.js export with Grafana panels and the analytics globe",
+  "version": "0.0.0",
   "author": {
     "name": "Astitv Singh",
     "url": "https://github.com/astitvsingh"
@@ -17,17 +17,17 @@
     "static-export",
     "react",
     "proof-of-reserve",
-    "template"
+    "admin"
   ],
   "license": "Apache-2.0",
   "private": true,
   "type": "module",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/UdawgOrg/com-udawg-tpl-nextjs.git"
+    "url": "git+https://github.com/UdawgOrg/com-udawg-admin.git"
   },
-  "bugs": "https://github.com/UdawgOrg/com-udawg-tpl-nextjs/issues",
-  "homepage": "https://github.com/UdawgOrg/com-udawg-tpl-nextjs#readme",
+  "bugs": "https://github.com/UdawgOrg/com-udawg-admin/issues",
+  "homepage": "https://admin.udawg.com",
   "engines": {
     "node": ">=26.0.0 <27.0.0"
   },
