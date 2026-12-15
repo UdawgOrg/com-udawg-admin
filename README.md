@@ -16,10 +16,11 @@ Today it is the console shell: the sidebar, the pages, the analytics globe page 
   - [🧭 1. Pages](#-1-pages)
   - [🔐 2. Access](#-2-access)
   - [📈 3. Analytics](#-3-analytics)
-  - [🧪 4. Scripts](#-4-scripts)
-  - [🌿 5. Git Flow](#-5-git-flow)
-  - [🐳 6. Release and Image](#-6-release-and-image)
-  - [📁 7. Layout](#-7-layout)
+  - [🔐 4. Run and Env](#-4-run-and-env)
+  - [🧪 5. Scripts](#-5-scripts)
+  - [🌿 6. Git Flow](#-6-git-flow)
+  - [🐳 7. Release and Image](#-7-release-and-image)
+  - [📁 8. Layout](#-8-layout)
 
 ## 🧭 1. Pages
 
@@ -40,37 +41,48 @@ Cloudflare Zero Trust guards the whole host, and `com-udawg-auth` checks the sup
 
 ## 📈 3. Analytics
 
-The tracker never loads here: the build never sets `NEXT_PUBLIC_ANALYTICS` (ADMIN-03, D19). `/analytics/` is where the reports are read. Its globe loads `globe.gl` after mount and opens `wss://admin.udawg.com/analytics/ws`, which answers once `com-udawg-analytics` ships.
+The tracker never loads here: the build never sets `NEXT_PUBLIC_ANALYTICS` (ADMIN-03, D19). `/analytics/` is where the reports are read. Its globe loads `globe.gl` after mount and opens `NEXT_PUBLIC_ANALYTICS_WS_URL` (default `wss://admin.udawg.com/analytics/ws`, `ws://localhost:4003/analytics/ws` locally), which answers once `com-udawg-analytics` ships.
 
-## 🧪 4. Scripts
+## 🔐 4. Run and Env
+
+```bash
+npm run setup   # install, hooks, and the real .envs/ files
+npm run dev     # http://localhost:3001
+```
+
+The env files live in `.envs/`. The committed `*.sample` files document every variable (`PORT`, `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_AUTH_URL`, `NEXT_PUBLIC_ANALYTICS_WS_URL`, `NEXT_PUBLIC_ANALYTICS`, `NPM_DIST_TAG`). `npm run env:init` creates the gitignored real files from them, and `npm run env:check` checks the layout. `next.config.ts` and `nextjs:dev` load them with Node's built-in `process.loadEnvFile`. `NEXT_PUBLIC_*` values are public by design: they are inlined into the export. See `com-udawg-infra` `manuals/LOCAL-DEV-GUIDE.md` §3.
+
+## 🧪 5. Scripts
 
 Every command runs through `npm run` or a `.devenv` script.
 
-| Script                                     | What it does                                                                                             |
-| :----------------------------------------- | :------------------------------------------------------------------------------------------------------- |
-| `npm run nextjs:dev`                       | Dev server with hot reload on `http://localhost:3000` (`-- --port 3001` to move it).                     |
-| `npm run nextjs:build`                     | Static export into `out/`. Fails if `out/index.html` is missing.                                         |
-| `npm run nextjs:start`                     | Serves `out/` on `http://localhost:3000` the way NGINX does, prefetch files included.                    |
-| `npm run nextjs:typegen`                   | Writes the route, page and layout types into `.next/types` without a full build.                         |
-| `npm run nextjs:info`                      | Prints the system and Next.js versions a Next.js bug report asks for.                                    |
-| `npm run dev` / `build` / `start` / `lint` | The `create-next-app` names for `nextjs:dev`, `nextjs:build`, `nextjs:start`, `eslint:lint`.             |
-| `npm run check`                            | `tsc:typecheck`, `prettier:check`, `eslint:lint`, `layout:check`, `vitest:run`, then `nextjs:build`.     |
-| `npm run npm:deps:add -- <spec>`           | Adds or upgrades a dependency and its lockfile entry (`-- --save-dev <spec>` for tooling).               |
-| `npm run npm:deps:outdated`                | Lists dependencies that are behind; `-- --strict` fails when any are.                                    |
-| `npm run npm:deps:update`                  | Moves dependencies to the newest version in their major.                                                 |
-| `npm run npm:deps:remove -- <name>`        | Removes a dependency and its lockfile entry.                                                             |
-| `npm run docker:assets:build`              | Builds the `assets` image as `<package name>:local` (`-- --analytics`, `-- --tag <ref>`).                |
-| `npm run docker:assets:verify`             | Copies `/out` out of the image and checks `index.html`, `404.html`, `_next/` and the three page folders. |
-| `npm run docker:assets:push -- --tag <r>`  | Pushes the image to its registry, and `:latest` with `--latest`. Log in first.                           |
-| `npm run git:develop:publish`              | First push of `develop` to `origin` on a new repo. Skips when it already exists.                         |
-| `npm run gh:project:status -- <n> <col>`   | Moves issue `<n>` to a column on the UpDawg Platform board. `gf:*:start` does this by itself.            |
-| `npm run gh:pr:checks -- <n> --watch`      | Waits for a pull request's checks and fails if one fails.                                                |
-| `npm run gh:pr:edit` / `gh:comment:create` | Edits a pull request (title, body, assignee) or posts a comment.                                         |
-| `npm run gh:run:watch -- <workflow> <ref>` | Waits for the newest run of a workflow on a branch or tag and fails if it fails.                         |
-| `npm run gf:release:backmerge`             | After a release, PR from `main` into `develop`, checks, merge commit (`-- --no-merge` to stop).          |
-| `npm run clean:out` / `npm run clean:next` | Removes `out/` or `.next/`.                                                                              |
+| Script                                     | What it does                                                                                                      |
+| :----------------------------------------- | :---------------------------------------------------------------------------------------------------------------- |
+| `npm run nextjs:dev`                       | Dev server with hot reload on `PORT` from `.envs/` (3001 locally; `-- --port <n>` overrides it).                  |
+| `npm run nextjs:build`                     | Static export into `out/`. Fails if `out/index.html` is missing.                                                  |
+| `npm run nextjs:start`                     | Serves `out/` on `http://localhost:3000` the way NGINX does, prefetch files included.                             |
+| `npm run nextjs:typegen`                   | Writes the route, page and layout types into `.next/types` without a full build.                                  |
+| `npm run nextjs:info`                      | Prints the system and Next.js versions a Next.js bug report asks for.                                             |
+| `npm run dev` / `build` / `start` / `lint` | The `create-next-app` names for `nextjs:dev`, `nextjs:build`, `nextjs:start`, `eslint:lint`.                      |
+| `npm run check`                            | `tsc:typecheck`, `prettier:check`, `eslint:lint`, `layout:check`, `env:check`, `vitest:run`, then `nextjs:build`. |
+| `npm run env:init`                         | Creates the missing real `.envs/` files from the samples (`prepare` runs it).                                     |
+| `npm run env:check`                        | Checks the `.envs/` samples and any real files; part of `npm run check`.                                          |
+| `npm run npm:deps:add -- <spec>`           | Adds or upgrades a dependency and its lockfile entry (`-- --save-dev <spec>` for tooling).                        |
+| `npm run npm:deps:outdated`                | Lists dependencies that are behind; `-- --strict` fails when any are.                                             |
+| `npm run npm:deps:update`                  | Moves dependencies to the newest version in their major.                                                          |
+| `npm run npm:deps:remove -- <name>`        | Removes a dependency and its lockfile entry.                                                                      |
+| `npm run docker:assets:build`              | Builds the `assets` image as `<package name>:local` (`-- --analytics`, `-- --tag <ref>`).                         |
+| `npm run docker:assets:verify`             | Copies `/out` out of the image and checks `index.html`, `404.html`, `_next/` and the three page folders.          |
+| `npm run docker:assets:push -- --tag <r>`  | Pushes the image to its registry, and `:latest` with `--latest`. Log in first.                                    |
+| `npm run git:develop:publish`              | First push of `develop` to `origin` on a new repo. Skips when it already exists.                                  |
+| `npm run gh:project:status -- <n> <col>`   | Moves issue `<n>` to a column on the UpDawg Platform board. `gf:*:start` does this by itself.                     |
+| `npm run gh:pr:checks -- <n> --watch`      | Waits for a pull request's checks and fails if one fails.                                                         |
+| `npm run gh:pr:edit` / `gh:comment:create` | Edits a pull request (title, body, assignee) or posts a comment.                                                  |
+| `npm run gh:run:watch -- <workflow> <ref>` | Waits for the newest run of a workflow on a branch or tag and fails if it fails.                                  |
+| `npm run gf:release:backmerge`             | After a release, PR from `main` into `develop`, checks, merge commit (`-- --no-merge` to stop).                   |
+| `npm run clean:out` / `npm run clean:next` | Removes `out/` or `.next/`.                                                                                       |
 
-## 🌿 5. Git Flow
+## 🌿 6. Git Flow
 
 `main` holds released versions and `develop` holds the next one. Work starts from an issue, runs on a `feature/<issue>-<slug>` branch, and lands in `develop` through a pull request merged with a merge commit. A release branch bumps the version with Changesets, merges into `main`, and is tagged `v<version>`.
 
@@ -112,11 +124,11 @@ npm run gf:release:backmerge                           # PR main → develop, me
 
 Publishing takes the PR title and assignees from the linked issue when the body has no `#` heading.
 
-## 🐳 6. Release and Image
+## 🐳 7. Release and Image
 
 `ci.yml` runs `npm run check` on every pull request and on pushes to `main` and `develop`. A `v*` tag runs `release.yml`: `npm run check`, `docker:assets:build`, `docker:assets:verify`, and `docker:assets:push` to `ghcr.io/udawgorg/com-udawg-admin:<tag>` and `:latest`, then the GitHub Release. The image is `FROM scratch` with only `/out`, which NGINX serves from a read-only volume on `com-udawg-edge-vps-1`.
 
-## 📁 7. Layout
+## 📁 8. Layout
 
 ```text
 src/
@@ -132,4 +144,6 @@ src/
     ├── amount.ts               # bigint format for sun and UDAWG base units
     └── api.ts · api-error.ts   # apiFetch for api.udawg.com (credentials: "include")
 tests/unit/                     # vitest for src/lib
+tests/devenv/                   # vitest for .devenv helpers and the env loader
+.envs/*.sample                  # documented env samples (real files are gitignored)
 ```

@@ -2,8 +2,9 @@
  * 🌍 Admin analytics page
  * ---------------------------------------------------------------
  * Copied into com-udawg-admin only; www and dapp delete this folder.
- * Mounts globe.gl and plots the live points from
- * wss://admin.udawg.com/analytics/ws, which sits behind Zero Trust.
+ * Mounts globe.gl and plots the live points from ANALYTICS_WS_URL
+ * (NEXT_PUBLIC_ANALYTICS_WS_URL, default
+ * wss://admin.udawg.com/analytics/ws, which sits behind Zero Trust).
  * The report tables read GET /analytics/reports.
  *
  * ---------------------------------------------------------------
@@ -15,6 +16,10 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+
+/** Live analytics WebSocket, inlined at build time. */
+const ANALYTICS_WS_URL =
+  process.env.NEXT_PUBLIC_ANALYTICS_WS_URL ?? "wss://admin.udawg.com/analytics/ws";
 
 export default function AnalyticsPage() {
   const host = useRef<HTMLDivElement>(null);
@@ -30,7 +35,7 @@ export default function AnalyticsPage() {
       if (closed) return;
       const globe = new Globe(element);
       globe.globeImageUrl("https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg");
-      socket = new WebSocket("wss://admin.udawg.com/analytics/ws");
+      socket = new WebSocket(ANALYTICS_WS_URL);
       socket.onmessage = (event: MessageEvent<string>) => {
         const points = JSON.parse(event.data) as { lat: number; lng: number }[];
         globe.pointsData(points);
@@ -46,8 +51,7 @@ export default function AnalyticsPage() {
     <main className="page">
       <h1>Analytics</h1>
       <p className="note">
-        The live globe connects to wss://admin.udawg.com/analytics/ws once com-udawg-analytics ships
-        (ADMIN-01).
+        The live globe connects to {ANALYTICS_WS_URL} once com-udawg-analytics ships (ADMIN-01).
       </p>
       <div ref={host} />
     </main>
