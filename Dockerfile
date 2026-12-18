@@ -20,6 +20,10 @@ COPY . .
 #    tag is never built in (ADMIN-03, D19).
 ARG NEXT_PUBLIC_ANALYTICS=""
 ENV NEXT_PUBLIC_ANALYTICS=$NEXT_PUBLIC_ANALYTICS
+# ⛓️ NEXT_PUBLIC_TRON_NETWORK: mainnet in production, shasta for the dev
+#    deploy, local for a laptop (D25). The build fails on any other value.
+ARG NEXT_PUBLIC_TRON_NETWORK="mainnet"
+ENV NEXT_PUBLIC_TRON_NETWORK=$NEXT_PUBLIC_TRON_NETWORK
 RUN npm run build
 
 FROM scratch AS assets

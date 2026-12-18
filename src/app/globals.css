@@ -129,3 +129,16 @@ a {
     border-bottom: 1px solid var(--line);
   }
 }
+
+/* ⛓️ TRON network badge (D25): anything but mainnet stands out. */
+.network {
+  margin-top: 1.5rem;
+  font-size: 0.8rem;
+  opacity: 0.8;
+}
+.network-shasta,
+.network-local {
+  color: #f59e0b;
+  font-weight: 600;
+  opacity: 1;
+}
