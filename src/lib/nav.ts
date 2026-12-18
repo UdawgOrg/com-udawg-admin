@@ -41,7 +41,8 @@ export const NAV_PAGES: readonly NavPage[] = [
   {
     href: "/energy/",
     label: "Energy",
-    summary: "The energy sponsorship budget: what the contracts spend and what is left.",
+    summary:
+      "The energy sponsorship budget: what the contracts spend and what is left, from Prometheus through Grafana.",
     issue: { id: "ADMIN-02", number: 2 },
   },
   {
