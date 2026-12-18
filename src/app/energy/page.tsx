@@ -1,14 +1,14 @@
 /** ==============================================================
- * 📄 Energy page
+ * ⚡ Energy page
  * ---------------------------------------------------------------
- * Placeholder until its backlog issue ships; see src/lib/nav.ts.
+ * The energy sponsorship budget (ADMIN-02).
  *
  * ---------------------------------------------------------------
  * Copyright 2026 Astitv Singh <https://github.com/astitvsingh>.
  * SPDX-License-Identifier: Apache-2.0
  * ============================================================== */
 
-import { ComingSoon } from "@/components/coming-soon";
+import { EnergyView } from "@/components/energy-view";
 import { pageFor } from "@/lib/nav";
 
 const page = pageFor("/energy/");
@@ -16,5 +16,11 @@ const page = pageFor("/energy/");
 export const metadata = { title: `${page.label} · UpDawg admin` };
 
 export default function EnergyPage() {
-  return <ComingSoon page={page} />;
+  return (
+    <main className="page">
+      <h1>{page.label}</h1>
+      <p>{page.summary}</p>
+      <EnergyView />
+    </main>
+  );
 }

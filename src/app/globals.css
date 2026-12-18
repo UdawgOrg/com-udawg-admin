@@ -142,3 +142,30 @@ a {
   font-weight: 600;
   opacity: 1;
 }
+
+/* 📋 Console lists (ADMIN-02) */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+.grid {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+.grid th,
+.grid td {
+  padding: 0.4rem 0.6rem;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+.diff {
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+.pager {
+  margin-top: 1rem;
+}

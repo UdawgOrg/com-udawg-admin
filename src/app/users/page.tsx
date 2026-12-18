@@ -1,14 +1,14 @@
 /** ==============================================================
- * 📄 Users page
+ * 👥 Users page
  * ---------------------------------------------------------------
- * Placeholder until its backlog issue ships; see src/lib/nav.ts.
+ * The user directory (ADMIN-02).
  *
  * ---------------------------------------------------------------
  * Copyright 2026 Astitv Singh <https://github.com/astitvsingh>.
  * SPDX-License-Identifier: Apache-2.0
  * ============================================================== */
 
-import { ComingSoon } from "@/components/coming-soon";
+import { UsersView } from "@/components/users-view";
 import { pageFor } from "@/lib/nav";
 
 const page = pageFor("/users/");
@@ -16,5 +16,11 @@ const page = pageFor("/users/");
 export const metadata = { title: `${page.label} · UpDawg admin` };
 
 export default function UsersPage() {
-  return <ComingSoon page={page} />;
+  return (
+    <main className="page">
+      <h1>{page.label}</h1>
+      <p>{page.summary}</p>
+      <UsersView />
+    </main>
+  );
 }
