@@ -11,9 +11,11 @@
 
 import Link from "next/link";
 import { GRAFANA_HREF, NAV_PAGES } from "@/lib/nav";
+import { TRON_NETWORK } from "@/lib/tron-network";
 
 /**
- * The sidebar shown on every page.
+ * The sidebar shown on every page, with the TRON network this
+ * build reads (D25), so an operator never mistakes Shasta for mainnet.
  *
  * @returns The navigation element.
  */
@@ -36,6 +38,9 @@ export function SiteSidebar() {
           <a href={GRAFANA_HREF}>Grafana</a>
         </li>
       </ul>
+      <p className={`network network-${TRON_NETWORK.name}`} title={TRON_NETWORK.fullHost}>
+        ⛓️ TRON {TRON_NETWORK.name}
+      </p>
     </nav>
   );
 }
