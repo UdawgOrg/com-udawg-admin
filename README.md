@@ -41,7 +41,7 @@ Cloudflare Zero Trust guards the whole host, and `com-udawg-auth` checks the sup
 
 ## 📈 3. Analytics
 
-The tracker never loads here: the build never sets `NEXT_PUBLIC_ANALYTICS` (ADMIN-03, D19). `/analytics/` is where the reports are read. Its globe loads `globe.gl` after mount and opens `NEXT_PUBLIC_ANALYTICS_WS_URL` (default `wss://admin.udawg.com/analytics/ws`, `ws://localhost:4003/analytics/ws` locally), which answers once `com-udawg-analytics` ships.
+The tracker never loads here: the build never sets `NEXT_PUBLIC_ANALYTICS` (ADMIN-03, D19). `/analytics/` loads `globe.gl` after mount, subscribes to live visitor points on `NEXT_PUBLIC_ANALYTICS_WS_URL` (default `wss://admin.udawg.com/analytics/ws`, `ws://localhost:4003/analytics/ws` locally), and fetches aggregated report tables (`topPaths`, `topCountries`, `topEvents`, `dailySeries`, `livePoints`) from `/analytics/reports` on the same origin/port with `credentials: "include"`. Overview verifies superadmin RBAC against `api.udawg.com` and offers an embedded `/grafana/` panel view.
 
 ## 🔐 4. Run and Env
 
@@ -133,16 +133,18 @@ Publishing takes the PR title and assignees from the linked issue when the body 
 ```text
 src/
 ├── app/
-│   ├── layout.tsx              # sidebar, metadata (noindex), no tracker
-│   ├── page.tsx                # overview
-│   ├── users/ ledger/ energy/  # placeholders for ADMIN-02
-│   ├── analytics/              # globe.gl page for ADMIN-01
-│   └── globals.css             # light and dark from the system setting
-├── components/                 # sidebar, coming soon
+│   ├── layout.tsx                  # sidebar, metadata (noindex), no tracker
+│   ├── page.tsx                    # overview + AdminAccessCard (RBAC + /grafana/ embed)
+│   ├── users/ ledger/ energy/      # ADMIN-02 console views
+│   ├── analytics/                  # ADMIN-01 AnalyticsDashboard (globe.gl + reports + live list)
+│   └── globals.css                 # light and dark from the system setting
+├── components/                     # sidebar, admin access, analytics dashboard, ADMIN-02 views
 └── lib/
-    ├── nav.ts                  # pages and their issues
-    ├── amount.ts               # bigint format for sun and UDAWG base units
-    └── api.ts · api-error.ts   # apiFetch for api.udawg.com (credentials: "include")
+    ├── nav.ts                      # pages and their issues
+    ├── admin-api.ts                # /v1/admin/* + Prometheus energy proxy client
+    ├── analytics-client.ts         # /analytics/reports & /analytics/ws parser
+    ├── amount.ts                   # bigint format for sun and UDAWG base units
+    └── api.ts · api-error.ts       # apiFetch for api.udawg.com (credentials: "include")
 tests/unit/                     # vitest for src/lib
 tests/devenv/                   # vitest for .devenv helpers and the env loader
 .envs/*.sample                  # documented env samples (real files are gitignored)

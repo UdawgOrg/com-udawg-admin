@@ -169,3 +169,10 @@ a {
 .pager {
   margin-top: 1rem;
 }
+
+.grafana-frame {
+  width: 100%;
+  min-height: 28rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+}
