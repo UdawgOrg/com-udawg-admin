@@ -1,11 +1,8 @@
 /** ==============================================================
  * 🌍 Admin analytics page
  * ---------------------------------------------------------------
- * Copied into com-udawg-admin only; www and dapp delete this folder.
- * Mounts globe.gl and plots the live points from ANALYTICS_WS_URL
- * (NEXT_PUBLIC_ANALYTICS_WS_URL, default
- * wss://admin.udawg.com/analytics/ws, which sits behind Zero Trust).
- * The report tables read GET /analytics/reports.
+ * Renders live globe, visitor coordinates, and report tables from
+ * com-udawg-analytics behind Zero Trust (ADMIN-01).
  *
  * ---------------------------------------------------------------
  * Copyright 2026 Astitv Singh <https://github.com/astitvsingh>.
@@ -13,47 +10,19 @@
  * SPDX-License-Identifier: Apache-2.0
  * ============================================================== */
 
-"use client";
+import { AnalyticsDashboard } from "@/components/analytics-dashboard";
+import { pageFor } from "@/lib/nav";
 
-import { useEffect, useRef } from "react";
+const page = pageFor("/analytics/");
 
-/** Live analytics WebSocket, inlined at build time. */
-const ANALYTICS_WS_URL =
-  process.env.NEXT_PUBLIC_ANALYTICS_WS_URL ?? "wss://admin.udawg.com/analytics/ws";
+export const metadata = { title: `${page.label} · UpDawg admin` };
 
 export default function AnalyticsPage() {
-  const host = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const element = host.current;
-    if (!element) return;
-    let closed = false;
-    let socket: WebSocket | undefined;
-    // globe.gl (three.js) needs the browser, so it loads after mount and
-    // never runs during the static export.
-    void import("globe.gl").then(({ default: Globe }) => {
-      if (closed) return;
-      const globe = new Globe(element);
-      globe.globeImageUrl("https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg");
-      socket = new WebSocket(ANALYTICS_WS_URL);
-      socket.onmessage = (event: MessageEvent<string>) => {
-        const points = JSON.parse(event.data) as { lat: number; lng: number }[];
-        globe.pointsData(points);
-      };
-    });
-    return () => {
-      closed = true;
-      socket?.close();
-    };
-  }, []);
-
   return (
     <main className="page">
-      <h1>Analytics</h1>
-      <p className="note">
-        The live globe connects to {ANALYTICS_WS_URL} once com-udawg-analytics ships (ADMIN-01).
-      </p>
-      <div ref={host} />
+      <h1>{page.label}</h1>
+      <p>{page.summary}</p>
+      <AnalyticsDashboard />
     </main>
   );
 }

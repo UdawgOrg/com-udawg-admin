@@ -9,6 +9,7 @@
  * ============================================================== */
 
 import Link from "next/link";
+import { AdminAccessCard } from "@/components/admin-access-card";
 import { NAV_PAGES } from "@/lib/nav";
 
 export default function Page() {
@@ -19,6 +20,7 @@ export default function Page() {
         admin.udawg.com sits behind Cloudflare Zero Trust, and only superadmins get in (ADMIN-01).
         It reads the platform through api.udawg.com and never holds a key or moves funds.
       </p>
+      <AdminAccessCard />
       <ul className="cards">
         {NAV_PAGES.map((page) => (
           <li key={page.href} className="card">
